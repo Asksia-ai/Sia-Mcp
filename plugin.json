@@ -16,8 +16,8 @@
       "onboardingSkill": "./skills/getting-started/SKILL.md",
       "interface": {
         "displayName": "AskSia",
-        "shortDescription": "Exam practice, vocabulary and courses",
-        "longDescription": "Start curated exam practice, review stored Chinese vocabulary cards, and read your own saved lecture notes, transcripts, and course materials with account authorization.",
+        "shortDescription": "Flashcards and lecture answers",
+        "longDescription": "AskSia connects your study account to ChatGPT. Review TOEFL, IELTS and SAT vocabulary with interactive cards, Chinese meanings, word breakdowns and memory hooks, plus examples, synonyms and illustrations when available.\n\nPractice questions from AskSia's own question bank, receive server grading and stored explanations, and save practice results to your account. Start a curated welcome pack without creating a plan first. Check your existing exam plans, next unfinished study day and vocabulary review counts.\n\nRead your own saved lecture notes, transcripts and course materials after granting course access. Search for words or phrases and follow source links, including recording timestamps where available. Search is literal, not cross-language semantic search.\n\nSign in with your AskSia account, or create one while connecting.",
         "developerName": "AskSia",
         "category": "Education & Research",
         "capabilities": [
@@ -30,7 +30,15 @@
         "privacyPolicyURL": "https://www.asksia.ai/policies/privacy",
         "termsOfServiceURL": "https://www.asksia.ai/policies/termofuse",
         "composerIcon": "./assets/asksia.png",
-        "logo": "./assets/asksia.png"
+        "logo": "./assets/asksia.png",
+        "defaultPrompt": [
+          "I'm taking the TOEFL in December. Use AskSia to get me started.",
+          "Give me 10 IELTS vocabulary cards.",
+          "Give me 5 TOEFL reading questions."
+        ]
+      },
+      "publication": {
+        "release_notes": "First directory release.\n- Exam practice: curated TOEFL, IELTS and SAT welcome packs, plus stored practice questions presented one at a time. AskSia's server grades answers, returns stored explanations and saves practice results. Existing section estimates and targets are displayed when available.\n- Vocabulary: stored Chinese memory cards and spaced review. Cards start on the front; the quiz workflow reads official meanings after the learner submits answers and records vocabulary results.\n- Courses: read-only access to the connected learner's saved notes, transcripts and course materials with courses.read consent. Source timestamps are included where available.\n- Authentication: OAuth with an AskSia account. No API keys are included or requested from the learner. Plan, vocabulary-progress and course reads work at zero credits; practice content, grading and vocabulary-review writes require a positive balance.\n- Since 0.2.3: bundled ordinary-recall instructions ask the host to avoid unsolicited meaning hints while allowing explicit requests for help."
       }
     }
   }

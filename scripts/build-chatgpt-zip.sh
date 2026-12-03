@@ -129,9 +129,9 @@ package. Extract this ZIP into a stable local folder and keep it in place.
 3. Sign in to AskSia and approve the permissions. Keep Claude Code open until
    authorization finishes, then return to the session to use the tools.
 4. The installed plugin includes exam-practice, vocab-review, and
-   getting-started. Follow the acceptance checklist in README.md.
+   getting-started. See README.md for usage, permissions, and troubleshooting.
 
-For this local test, run Claude Code and the browser on the same computer.
+For browser authentication, run Claude Code and the browser on the same computer.
 Temporarily disable duplicate manually added AskSia servers or older AskSia
 plugin installations, so the test uses this bundle's {environment} connection.
 Do not reuse an old authorization tab after the client stops waiting.
