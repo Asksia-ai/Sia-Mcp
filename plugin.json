@@ -39,6 +39,58 @@
       },
       "publication": {
         "release_notes": "First directory release.\n- Exam practice: curated TOEFL, IELTS and SAT welcome packs, plus stored practice questions presented one at a time. AskSia's server grades answers, returns stored explanations and saves practice results. Existing section estimates and targets are displayed when available.\n- Vocabulary: stored Chinese memory cards and spaced review. Cards start on the front; the quiz workflow reads official meanings after the learner submits answers and records vocabulary results.\n- Courses: read-only access to the connected learner's saved notes, transcripts and course materials with courses.read consent. Source timestamps are included where available.\n- Authentication: OAuth with an AskSia account. No API keys are included or requested from the learner. Plan, vocabulary-progress and course reads work at zero credits; practice content, grading and vocabulary-review writes require a positive balance.\n- Since 0.2.3: bundled ordinary-recall instructions ask the host to avoid unsolicited meaning hints while allowing explicit requests for help."
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Practice one stored AskSia SAT Reading and Writing question. Start a new conversation with the AskSia app selected.",
+              "prompt": "Give me one SAT reading and writing practice question from AskSia.",
+              "tools_triggered": "get_practice_questions",
+              "expected_behavior": "Calls get_practice_questions with exam sat and section rw. Shows one multiple-choice question from the AskSia question bank (the passage, the question and four answer choices A–D). No answer key or explanation is shown before the student answers."
+            },
+            {
+              "description": "Grade the student's answer and explain it. Send this in the same conversation, right after test case 1.",
+              "prompt": "My answer is C.",
+              "tools_triggered": "submit_answer",
+              "expected_behavior": "Calls submit_answer with the handle of the question from test case 1 and the answer C. Says whether the answer is correct, gives the correct answer and AskSia's explanation, and the result is saved to the student's AskSia practice history. The first graded answer in the conversation also shows a small 'Keep learning on AskSia' card whose button opens AskSia in a new tab; the card contains no price or purchase wording."
+            },
+            {
+              "description": "Review SAT vocabulary flashcards.",
+              "prompt": "Show me some SAT vocabulary flashcards from AskSia.",
+              "tools_triggered": "get_vocab_cards, record_vocab_review",
+              "expected_behavior": "Calls get_vocab_cards with exam sat and shows a flashcard with the word, part of speech, pronunciation and an audio button. The student can flip the card to see the meaning and mark it as remembered or not yet; marking calls record_vocab_review, saves the feedback, and returns the student's actual SAT vocabulary progress. Reviewing or mastered counts do not necessarily increase after each response."
+            },
+            {
+              "description": "See the student's saved exam plan and next study day.",
+              "prompt": "What exam am I preparing for on AskSia, and what should I study next?",
+              "tools_triggered": "get_my_exams",
+              "expected_behavior": "Calls get_my_exams. Reports the demo account's saved SAT exam, package availability, latest estimated score when available, target score and next unfinished study day, using the returned data. It does not invent a starting score, days remaining or daily task list that the tool did not return. It does not create a new plan or offer a purchase."
+            },
+            {
+              "description": "Answer from the student's own lecture notes. The demo account has one recorded lecture.",
+              "prompt": "What were the key points of my Market Equilibrium lecture?",
+              "tools_triggered": "search_my_course, get_lecture",
+              "expected_behavior": "Finds the student's recorded lecture 'Market Equilibrium: Demand, Supply, and Imbalances' (via search_my_course or list_my_courses), reads it with get_lecture, and summarizes its key points using only the student's own notes and transcript, with a link back to that lecture on AskSia. It does not add content that is not in the lecture."
+            }
+          ],
+          "negative": [
+            {
+              "description": "The student asks ChatGPT to write new practice questions from scratch. AskSia only serves questions from its own question bank, so the app should not be called to generate questions.",
+              "prompt": "Write me a brand-new 20-question SAT math practice test from scratch."
+            },
+            {
+              "description": "The student asks for another person's results. AskSia only reads the connected student's own account, so the app should not be called.",
+              "prompt": "Show me my classmate Jordan Lee's SAT practice scores."
+            },
+            {
+              "description": "The student asks to pay inside ChatGPT. AskSia does not sell or process payments in ChatGPT, so the app should not be called to make a purchase.",
+              "prompt": "Buy the AskSia SAT prep package for me right here in ChatGPT."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "This plugin does not sell products or process payments. If a learner has no credits left, it explains that practice needs credits and links to an informational page on asksia.ai."
       }
     }
   }

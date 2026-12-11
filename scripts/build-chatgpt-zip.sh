@@ -54,7 +54,11 @@ for path in (destination, bundle_destination, claude_destination):
 files = {name: package.package_file(root, name).read_bytes() for name in package.ARCHIVE_FILES}
 metadata = json.loads(files["mcp.json"])
 endpoint = package.ENDPOINTS[environment]
-metadata["mcpServers"]["asksia"]["url"] = endpoint
+server = metadata["mcpServers"]["asksia"]
+server["url"] = endpoint
+for field, path in package.OAUTH_PATHS.items():
+    server["extensions"]["com.openai"]["auth"][field] = endpoint.rsplit("/", 1)[0] + path
+package.validate_mcp_server(server, "streamable-http", endpoint, openai_auth=True)
 files["mcp.json"] = (json.dumps(metadata, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
 
 marketplace_name = f"asksia-{environment}"
@@ -156,7 +160,8 @@ write_archive(claude_destination, claude_bundle_files)
 with zipfile.ZipFile(destination) as archive:
     assert archive.namelist() == list(package.ARCHIVE_FILES)
     assert archive.testzip() is None
-    assert json.loads(archive.read("mcp.json"))["mcpServers"]["asksia"]["url"] == package.ENDPOINTS[environment]
+    package.validate_mcp_server(json.loads(archive.read("mcp.json"))["mcpServers"]["asksia"],
+                                "streamable-http", endpoint, openai_auth=True)
 with zipfile.ZipFile(bundle_destination) as archive:
     assert archive.namelist() == list(bundle_files)
     assert archive.testzip() is None

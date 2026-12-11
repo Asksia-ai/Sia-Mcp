@@ -15,6 +15,11 @@ ENDPOINTS = {
     "preview": "https://api1.asksia.ai/mcp",
     "production": "https://api.asksia.ai/mcp",
 }
+OAUTH_PATHS = {
+    "authorizationUrl": "/authorize",
+    "tokenUrl": "/token",
+    "registrationUrl": "/register",
+}
 SKILLS = ("exam-practice", "vocab-review", "getting-started")
 ARCHIVE_FILES = (
     "plugin.json",
@@ -58,6 +63,30 @@ def read_json(root, relative):
     return value
 
 
+def validate_mcp_server(server, transport, endpoint, *, openai_auth=False):
+    """Validate the two existing server formats without allowing credentials."""
+    require(isinstance(server, dict), "The asksia MCP server must be an object.")
+    fields = {"type", "url", "extensions"} if openai_auth else {"type", "url"}
+    require(set(server) == fields, "Unexpected MCP fields or embedded credentials.")
+    require(server["type"] == transport, "Incorrect MCP transport type.")
+    require(server["url"] == endpoint, "MCP endpoint does not match the selected environment.")
+    if openai_auth:
+        extensions = server["extensions"]
+        require(isinstance(extensions, dict) and set(extensions) == {"com.openai"},
+                "Only the OpenAI auth extension is supported.")
+        extension = extensions["com.openai"]
+        require(isinstance(extension, dict) and set(extension) == {"auth"},
+                "Only the OpenAI auth declaration is supported.")
+        auth = extension["auth"]
+        require(isinstance(auth, dict) and set(auth) == {"type", "client", *OAUTH_PATHS},
+                "Unexpected OAuth fields or embedded credentials.")
+        require(auth["type"] == "oauth" and auth["client"] == {"mode": "dcr"},
+                "Use OAuth DCR without bundled client credentials.")
+        origin = endpoint.rsplit("/", 1)[0]
+        for field, path in OAUTH_PATHS.items():
+            require(auth[field] == origin + path, f"{field} must match the MCP environment.")
+
+
 def validate_package(root):
     root = Path(root).resolve()
     for relative in SOURCE_FILES:
@@ -82,6 +111,25 @@ def validate_package(root):
     for field in ("composerIcon", "logo"):
         require(interface.get(field) == "./assets/asksia.png", f"Use the bundled asset for {field}.")
     require(not any(key in extension for key in ("hooks", "apps")), "This package needs no hooks or app references.")
+    review = extension.get("review")
+    require(isinstance(review, dict), "OpenAI review metadata is required.")
+    cases = review.get("test_cases")
+    require(isinstance(cases, dict), "OpenAI review test cases must be an object.")
+    for group, count in (("positive", 5), ("negative", 3)):
+        entries = cases.get(group)
+        require(isinstance(entries, list) and len(entries) == count,
+                f"Expected {count} {group} review cases.")
+        fields = ("description", "prompt", "tools_triggered", "expected_behavior") if group == "positive" else ("description", "prompt")
+        for case in entries:
+            require(isinstance(case, dict) and all(isinstance(case.get(field), str) and case[field].strip()
+                                                 for field in fields), f"Incomplete {group} review case.")
+    require(review.get("commerce") is False, "This plugin does not conduct commerce.")
+    require(isinstance(review.get("commerce_description"), str) and review["commerce_description"].strip(),
+            "Describe the plugin's commerce behavior.")
+    # A missing ZIP value preserves a video supplied separately in the portal.
+    if "demo_recording_url" in review:
+        require(isinstance(review["demo_recording_url"], str)
+                and review["demo_recording_url"].startswith("https://"), "Use an HTTPS demo recording URL.")
 
     marketplace = read_json(root, ".claude-plugin/marketplace.json")
     require(marketplace.get("name") == "asksia", "The marketplace name must be asksia.")
@@ -95,10 +143,7 @@ def validate_package(root):
         servers = config.get("mcpServers")
         require(isinstance(servers, dict) and set(servers) == {"asksia"}, f"Expected only the asksia MCP server in {filename}.")
         server = servers["asksia"]
-        require(isinstance(server, dict), f"The asksia server must be an object in {filename}.")
-        require(set(server) == {"type", "url"}, f"Unexpected MCP fields or embedded credentials in {filename}.")
-        require(server["type"] == transport, f"Incorrect transport type in {filename}.")
-        require(server["url"] == ENDPOINTS["production"], f"Source {filename} must use the production endpoint; builds select preview separately.")
+        validate_mcp_server(server, transport, ENDPOINTS["production"], openai_auth=filename == "mcp.json")
         if filename == "mcp.json":
             require(config.get("$schema") == MCP_SCHEMA, "Use the portable MCP schema.")
 

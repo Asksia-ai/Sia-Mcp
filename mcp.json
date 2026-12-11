@@ -3,7 +3,20 @@
   "mcpServers": {
     "asksia": {
       "type": "streamable-http",
-      "url": "https://api.asksia.ai/mcp"
+      "url": "https://api.asksia.ai/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://api.asksia.ai/authorize",
+            "tokenUrl": "https://api.asksia.ai/token",
+            "registrationUrl": "https://api.asksia.ai/register",
+            "client": {
+              "mode": "dcr"
+            }
+          }
+        }
+      }
     }
   }
 }
